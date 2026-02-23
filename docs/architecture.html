@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pipeline Architecture — Sales Data Pipeline</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;padding:40px;min-height:100vh}
+h1{text-align:center;font-size:24px;font-weight:600;margin-bottom:8px;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:#94a3b8;font-size:14px;margin-bottom:40px}
+.pipeline{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:40px}
+.stage{background:linear-gradient(135deg,#1e293b,#334155);border:1px solid #475569;border-radius:12px;padding:16px 20px;min-width:140px;text-align:center;position:relative;transition:transform .2s,box-shadow .2s}
+.stage:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(0,0,0,.4)}
+.stage .icon{font-size:28px;margin-bottom:6px}
+.stage .name{font-size:13px;font-weight:600;color:#f1f5f9}
+.stage .detail{font-size:11px;color:#94a3b8;margin-top:4px}
+.arrow{color:#60a5fa;font-size:24px;font-weight:bold}
+.schema{display:grid;grid-template-columns:1fr 2fr 1fr;gap:20px;max-width:900px;margin:0 auto 40px}
+.dim{background:#1e293b;border:1px solid #3b82f6;border-radius:10px;padding:14px;font-size:12px}
+.fact{background:linear-gradient(135deg,#1e293b,#1a2332);border:2px solid #d4a853;border-radius:10px;padding:14px;font-size:12px}
+.dim h3,.fact h3{font-size:14px;margin-bottom:8px}
+.dim h3{color:#60a5fa}
+.fact h3{color:#d4a853}
+.col{color:#94a3b8;line-height:1.8}
+.col b{color:#e2e8f0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:700px;margin:0 auto}
+.stat{background:#1e293b;border:1px solid #475569;border-radius:10px;padding:16px;text-align:center}
+.stat .val{font-size:28px;font-weight:700;color:#d4a853}
+.stat .lbl{font-size:12px;color:#94a3b8;margin-top:4px}
+</style>
+</head>
+<body>
+<h1>Sales Data Pipeline — Architecture</h1>
+<p class="subtitle">Excel → Power Query → Star Schema → 30+ DAX Measures → Power BI → Quality Suite</p>
+
+<div class="pipeline">
+  <div class="stage"><div class="icon">📊</div><div class="name">Excel Source</div><div class="detail">6 sheets · 730 rows</div></div>
+  <div class="arrow">→</div>
+  <div class="stage"><div class="icon">⚙️</div><div class="name">Power Query</div><div class="detail">Clean · Type · Join</div></div>
+  <div class="arrow">→</div>
+  <div class="stage"><div class="icon">🏗️</div><div class="name">SQL Pipeline</div><div class="detail">5 scripts · Star Schema</div></div>
+  <div class="arrow">→</div>
+  <div class="stage"><div class="icon">📐</div><div class="name">DAX Measures</div><div class="detail">30+ KPI measures</div></div>
+  <div class="arrow">→</div>
+  <div class="stage"><div class="icon">📈</div><div class="name">Power BI</div><div class="detail">5 dashboard pages</div></div>
+  <div class="arrow">→</div>
+  <div class="stage"><div class="icon">✅</div><div class="name">Quality Suite</div><div class="detail">16 automated checks</div></div>
+</div>
+
+<div class="schema">
+  <div>
+    <div class="dim" style="margin-bottom:16px">
+      <h3>Dim_Calendar</h3>
+      <div class="col"><b>Date_Key</b> (PK)<br>Full_Date · Year · Quarter<br>Month_Num · Month_Name<br>Fiscal_Year · Is_Weekend<br>Year_Month · Year_Quarter</div>
+    </div>
+    <div class="dim">
+      <h3>Dim_Managers</h3>
+      <div class="col"><b>Manager_Key</b> (PK)<br>Region · Manager</div>
+    </div>
+  </div>
+
+  <div class="fact">
+    <h3>⭐ Fact_Sales (Central Fact Table)</h3>
+    <div class="col">
+      <b>Sale_ID</b> (PK) · Order_ID · <b>Order_Date</b> → Dim_Calendar<br>
+      Priority · Quantity · <b>Revenue</b> · <b>Profit</b><br>
+      Shipping_Method · Shipping_Cost · Product_Packaging<br>
+      <b>Customer</b> → Dim_Customers · <b>Product</b> → Dim_Products<br>
+      <b>Region</b> → Dim_Managers<br>
+      <em style="color:#d4a853">Revenue_Net (computed) · Profit_Margin (computed) · Is_Profitable (computed)</em>
+    </div>
+  </div>
+
+  <div>
+    <div class="dim" style="margin-bottom:16px">
+      <h3>Dim_Products</h3>
+      <div class="col"><b>Product_Key</b> (PK)<br>Product_Category<br>Product_Subcategory<br>Product</div>
+    </div>
+    <div class="dim">
+      <h3>Dim_Customers</h3>
+      <div class="col"><b>Customer_Key</b> (PK)<br>Customer<br>Customer_Segment</div>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="val">730</div><div class="lbl">Transactions</div></div>
+  <div class="stat"><div class="val">$1.10M</div><div class="lbl">Total Revenue</div></div>
+  <div class="stat"><div class="val">23.0%</div><div class="lbl">Profit Margin</div></div>
+  <div class="stat"><div class="val">571</div><div class="lbl">Unique Orders</div></div>
+  <div class="stat"><div class="val">173</div><div class="lbl">Customers</div></div>
+  <div class="stat"><div class="val">53</div><div class="lbl">Tests Passed</div></div>
+</div>
+
+</body>
+</html>
